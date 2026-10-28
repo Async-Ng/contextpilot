@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.4 - Interactive commands in terminals
+
+- Fixed `add` and other human-gated commands being rejected in interactive terminals when `--no-input` was omitted.
+
 ## 0.10.3 - Claude hook JSON recovery
 
 - Malformed Claude hook input now logs a warning and allows the action instead of blocking every write or shell command in Cursor Agent. Valid gate denials still block.

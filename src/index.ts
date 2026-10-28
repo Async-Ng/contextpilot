@@ -71,7 +71,7 @@ program
   .name("contextpilot")
   .description("Pilot AI coding agents with project context, memory, orchestration, and gates")
   .option("--json", "Output machine-readable JSON", false)
-  .option("--no-input", "Disable interactive prompts (headless mode)", false)
+  .option("--no-input", "Disable interactive prompts (headless mode)")
   .version(require("../package.json").version, "-V, --version", "Output the ContextPilot version")
   .hook("preAction", (thisCommand) => {
     const opts = thisCommand.opts<{ json?: boolean; input?: boolean }>();

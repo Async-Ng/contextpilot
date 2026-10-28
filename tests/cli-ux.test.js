@@ -37,6 +37,31 @@ function runJson(cwd, args) {
   };
 }
 
+test("add accepts an interactive terminal unless --no-input is set", () => {
+  withTempProject((cwd) => {
+    runJson(cwd, ["setup", "--no-git"]);
+
+    const ttyCode = `process.stdout.isTTY = true; process.argv = [process.execPath, ${JSON.stringify(CLI)}, ...process.argv.slice(1)]; require(${JSON.stringify(CLI)});`;
+    const interactive = spawnSync(process.execPath, ["-e", ttyCode, "--", "add", "missing.md"], {
+      cwd,
+      encoding: "utf8",
+    });
+    assert.equal(interactive.status, 1);
+    assert.match(interactive.stdout, /Path not found:/);
+
+    const noInput = spawnSync(process.execPath, ["-e", ttyCode, "--", "--no-input", "add", "missing.md"], {
+      cwd,
+      encoding: "utf8",
+    });
+    assert.equal(noInput.status, 3);
+    assert.match(noInput.stderr, /requires human interaction/);
+
+    const headless = runJson(cwd, ["add", "missing.md"]);
+    assert.equal(headless.code, 3);
+    assert.equal(headless.json.error, "requires_human");
+  });
+});
+
 test("command resolution prefers project-local install when available", () => {
   withTempProject((cwd) => {
     const localDist = path.join(
