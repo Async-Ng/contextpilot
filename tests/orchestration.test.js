@@ -280,13 +280,22 @@ test("Claude plan files bypass project scope while other external files stay den
   withProject((cwd) => {
     runJson(cwd, ["orchestrate", "start", "--goal", "Update subjects", "--scope", "src/subjects/**"]);
     const plansDir = path.join(os.homedir(), ".claude", "plans");
-    const check = (file) => spawnSync("node", [CLI, "gate", "check", "--agent", "claude"], {
+    const check = (file, configDir = "") => spawnSync("node", [CLI, "gate", "check", "--agent", "claude"], {
       cwd,
       input: JSON.stringify({ tool_input: { file_path: file } }),
       encoding: "utf8",
+      env: { ...process.env, CLAUDE_CONFIG_DIR: configDir },
     });
 
     const plan = path.join(plansDir, "updated-subjects.md");
+
+    const customDir = path.join(os.tmpdir(), "claude-custom-config");
+    assert.equal(check(path.join(customDir, "plans", "a.md"), customDir).status, 0);
+    for (const file of [plan, path.join(customDir, "a.md"), path.join(customDir, "plans", "a.txt")]) {
+      assert.equal(check(file, customDir).status, 2, file);
+    }
+    assert.equal(check(plan, "relative-dir").status, 0);
+    assert.equal(check(path.resolve("relative-dir", "plans", "a.md"), "relative-dir").status, 2);
     assert.equal(check(plan).status, 0);
     assert.equal(runJson(cwd, ["orchestrate", "advance", "--status", "complete", "--note", "plan reviewed"]).code, 0);
     assert.equal(check(plan).status, 0);

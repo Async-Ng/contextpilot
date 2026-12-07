@@ -36,9 +36,15 @@ function isWithin(parent: string, child: string): boolean {
   return relative !== "" && relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 }
 
+function claudePlansDir(): string {
+  const configDir = process.env.CLAUDE_CONFIG_DIR;
+  // A relative value would resolve against the cwd and exempt a folder inside or near the project.
+  return path.resolve(configDir && path.isAbsolute(configDir) ? configDir : path.join(os.homedir(), ".claude"), "plans");
+}
+
 function isClaudePlan(file: string): boolean {
   if (!path.isAbsolute(file) || path.extname(file).toLowerCase() !== ".md") return false;
-  const plansDir = path.resolve(os.homedir(), ".claude", "plans");
+  const plansDir = claudePlansDir();
   const target = path.resolve(file);
   if (!isWithin(plansDir, target)) return false;
   if (!fs.existsSync(plansDir)) return true;
@@ -168,7 +174,7 @@ function evaluateFile(
   const projectRoot = path.dirname(harnessDir);
   const absoluteFile = path.resolve(projectRoot, file);
   if (!isWithin(projectRoot, absoluteFile)) {
-    return { decision: "deny", reason: `File "${file}" is outside the project. Only Claude Markdown plans under ~/.claude/plans/ are exempt from project scope.` };
+    return { decision: "deny", reason: `File "${file}" is outside the project. Only Claude Markdown plans under ${claudePlansDir()} are exempt from project scope.` };
   }
 
   const relFile = normalizeRelativePath(harnessDir, file);

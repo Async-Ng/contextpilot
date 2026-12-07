@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.5 - Claude plans under CLAUDE_CONFIG_DIR
+
+- Fixed the gate denying Claude Code plan files when `CLAUDE_CONFIG_DIR` is set. The exemption now follows that directory's `plans/` folder (absolute paths only) and falls back to `~/.claude/plans/`.
+
 ## 0.10.4 - Interactive commands in terminals
 
 - Fixed `add` and other human-gated commands being rejected in interactive terminals when `--no-input` was omitted.
